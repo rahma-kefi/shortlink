@@ -1,5 +1,7 @@
 # Shortlink
+
 ![CI](https://github.com/rahma-kefi/shortlink/actions/workflows/ci.yml/badge.svg)
+
 A small URL-shortener REST API (FastAPI) used as the vehicle for an end-to
 end DevOps pipeline: CI/CD, containers, observability, security scanning and 
 Kubernetes.
