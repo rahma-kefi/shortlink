@@ -18,7 +18,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest -q  security:
+      - run: pytest -q
+  security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
