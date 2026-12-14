@@ -1,0 +1,6 @@
+# Lower bounds only for now. Issue #3 (Dockerfile) pins exact versions with 
+#`pip freeze`
+# after the first clean install, so image builds are reproducible.
+fastapi>=0.115
+uvicorn>=0.30
+
