@@ -51,3 +51,17 @@ make test     # pytest
 make lint    # ruff check + format check
 Workflow: one task = one issue = one PR, with conventional commit titles. 
 Decisions are recorded in docs/adr/.
+## Docker
+
+Build and run with Docker Compose:
+
+    docker compose up --build
+
+Then check it:
+
+    curl localhost:8000/healthz
+
+Or build and run the image alone:
+
+    docker build -t shortlink .
+    docker run -p 8000:8000 -e API_KEY=dev-secret shortlink
