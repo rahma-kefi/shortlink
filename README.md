@@ -1,4 +1,5 @@
 # Shortlink
+![CI](https://github.com/rahma-kefi/shortlink/actions/workflows/ci.yml/badge.svg)
 A small URL-shortener REST API (FastAPI) used as the vehicle for an end-to
 end DevOps pipeline: CI/CD, containers, observability, security scanning and 
 Kubernetes.
@@ -9,7 +10,7 @@ pip install -r requirements-dev.txt
 export API_KEY=dev-secret          
 unset
 uvicorn app.main:app --reload      
-http://localhost:8000/docs
+http://localhost:8000/docss
 ## API
 # writes are refused while this is 
 # interactive docs at 
