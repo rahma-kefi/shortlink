@@ -7,9 +7,13 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 
+from app.observability import LINKS, setup
+
 MAX_LINKS = 10_000  # the store is a plain dict, so bound its memory
 STORE: dict[str, dict] = {}
 app = FastAPI(title="Shortlink", version="0.1.0")
+setup(app)
+setup(app)
 
 
 class LinkIn(BaseModel):
@@ -58,6 +62,8 @@ async def create_link(body: LinkIn) -> dict:
         code = secrets.token_urlsafe(5)
     now = datetime.now(UTC).isoformat()
     STORE[code] = {"url": body.url, "hits": 0, "created_at": now}
+    LINKS.inc()
+    LINKS.inc()
     return {"code": code, "url": body.url}
 
 
