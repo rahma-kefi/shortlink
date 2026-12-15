@@ -108,3 +108,11 @@ def test_store_is_bounded(client, monkeypatch):
     create(client)
     r = client.post("/links", json={"url": "https://example.org"}, headers=KEY)
     assert r.status_code == 507
+
+
+def test_metrics_use_route_template(client):
+    code = create(client)
+    client.get(f"/{code}")
+    body = client.get("/metrics").text
+    assert 'route="/{code}"' in body
+    assert code not in body
