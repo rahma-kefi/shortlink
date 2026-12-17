@@ -1,0 +1,8 @@
+title = "shortlink gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "dev-secret is the documented local development API key, not a real secret"
+regexes = ['''dev-secret''']
