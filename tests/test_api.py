@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client import REGISTRY
 
 from app import main
 
@@ -116,3 +117,20 @@ def test_metrics_use_route_template(client):
     body = client.get("/metrics").text
     assert 'route="/{code}"' in body
     assert code not in body
+
+
+def count(name, **labels):
+    return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+def test_one_request_is_counted_once(client):
+    labels = {"method": "GET", "route": "/healthz", "status": "200"}
+    before = count("http_requests_total", **labels)
+    client.get("/healthz")
+    assert count("http_requests_total", **labels) - before == 1
+
+
+def test_created_link_is_counted_once(client):
+    before = count("links_created_total")
+    create(client)
+    assert count("links_created_total") - before == 1
