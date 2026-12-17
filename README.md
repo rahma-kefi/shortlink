@@ -95,9 +95,11 @@ The real Secret is created from the command line and never committed (`k8s/secre
 | `GET /metrics` | none | Prometheus metrics |
 
 ```bash
+export API_KEY=dev-secret   # local development value only
+
 # create
 curl -s -X POST localhost:8000/links \
-  -H "X-API-Key: dev-secret" -H "Content-Type: application/json" \
+  -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
   -d '{"url":"https://example.com/docs"}'
 # {"code":"Ab3xQ_w","url":"https://example.com/docs"}
 
@@ -108,7 +110,7 @@ curl -i localhost:8000/Ab3xQ_w
 curl -s localhost:8000/links/Ab3xQ_w
 
 # rejected inputs
-curl -s -X POST localhost:8000/links -H "X-API-Key: dev-secret" \
+curl -s -X POST localhost:8000/links -H "X-API-Key: $API_KEY" \
   -H "Content-Type: application/json" -d '{"url":"javascript:alert(1)"}'   # 422
 curl -s -X POST localhost:8000/links -H "Content-Type: application/json" \
   -d '{"url":"https://example.com"}'                                       # 401
@@ -192,7 +194,7 @@ Workflow: one task = one issue = one PR, with conventional commit titles (`feat:
 | SAST, secret and image scanning | Done |
 | Kubernetes on kind | Done |
 | Metrics and JSON logs | Done |
-| Image published on Docker Hub | In progress |
+| Image published on Docker Hub | Done |
 | Prometheus and Grafana in Compose | In progress |
 | Distributed tracing (OpenTelemetry, Jaeger) | Planned |
 | DAST (OWASP ZAP) | Planned |
