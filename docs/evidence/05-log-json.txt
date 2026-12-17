@@ -1,0 +1,10 @@
+app-1  | {"request_id": "183a7ea35439", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.24}
+app-1  | {"request_id": "a5db1bec01d7", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.5}
+app-1  | {"request_id": "778034ec1117", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.24}
+app-1  | {"request_id": "61f66f3b199b", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.52}
+app-1  | {"request_id": "d96b30fd5c87", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.29}
+app-1  | {"request_id": "3091232738f4", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.62}
+app-1  | {"request_id": "1cd330252abd", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.42}
+app-1  | {"request_id": "ef82b80c5cd6", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.75}
+app-1  | {"request_id": "2d74df0d3b61", "method": "GET", "route": "/{code}", "status": 404, "duration_ms": 3.64}
+app-1  | {"request_id": "0357695a292d", "method": "GET", "route": "/{code}", "status": 404, "duration_ms": 4.12}

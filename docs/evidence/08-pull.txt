@@ -1,0 +1,21 @@
+latest: Pulling from rahmakefi/shortlink
+aa7a92681d09: Pulling fs layer
+7077d24f4be2: Pulling fs layer
+f4ab6fc61298: Pulling fs layer
+1bd5708a6e60: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Already exists
+60aad632ab70: Download complete
+aa7a92681d09: Download complete
+1bd5708a6e60: Download complete
+7077d24f4be2: Download complete
+f4ab6fc61298: Download complete
+4f4fb700ef54: Pull complete
+aa7a92681d09: Pull complete
+f4ab6fc61298: Pull complete
+1bd5708a6e60: Pull complete
+7077d24f4be2: Pull complete
+Digest: sha256:f43da71bf36e22dbcf5717c9db14aa9e5e92e285c53b7e1fe8a4c60ff6cfe69d
+Status: Downloaded newer image for rahmakefi/shortlink:latest
+docker.io/rahmakefi/shortlink:latest
+{"status":"ok"}

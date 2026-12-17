@@ -1,0 +1,7 @@
+links_created_total 2.0
+http_requests_total{method="GET",route="/healthz",status="200"} 130.0
+http_requests_total{method="POST",route="/links",status="201"} 2.0
+http_requests_total{method="GET",route="/{code}",status="404"} 2.0
+http_request_duration_seconds_count{route="/healthz"} 130.0
+http_request_duration_seconds_count{route="/links"} 2.0
+http_request_duration_seconds_count{route="/{code}"} 2.0
