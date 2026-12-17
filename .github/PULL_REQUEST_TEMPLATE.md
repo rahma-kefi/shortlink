@@ -1,4 +1,5 @@
-Closes #
+Part of #
+<!-- Write "Closes #n" only when this PR fully finishes the issue. "Closes" closes the issue on merge. -->
 
 ## What and why
 <!-- 1-3 lines. Link the ADR in docs/adr/ if this PR carries a decision. -->
