@@ -1,10 +1,12 @@
-app-1  | {"request_id": "183a7ea35439", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.24}
-app-1  | {"request_id": "a5db1bec01d7", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.5}
-app-1  | {"request_id": "778034ec1117", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.24}
-app-1  | {"request_id": "61f66f3b199b", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.52}
-app-1  | {"request_id": "d96b30fd5c87", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.29}
-app-1  | {"request_id": "3091232738f4", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.62}
-app-1  | {"request_id": "1cd330252abd", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.42}
-app-1  | {"request_id": "ef82b80c5cd6", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.75}
-app-1  | {"request_id": "2d74df0d3b61", "method": "GET", "route": "/{code}", "status": 404, "duration_ms": 3.64}
-app-1  | {"request_id": "0357695a292d", "method": "GET", "route": "/{code}", "status": 404, "duration_ms": 4.12}
+app-1  | {"request_id": "38a74b7c3e6d", "trace_id": "e353a44599867e6f5711931ae755328a", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.33}
+app-1  | {"request_id": "42be03925ba2", "trace_id": "d2962aa106af999640401b2428a75386", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.23}
+app-1  | {"request_id": "0588cfadf791", "trace_id": "9d4f2304b02afe78d3d9818d9b8e8356", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 2.26}
+app-1  | {"request_id": "da47e11c294d", "trace_id": "2aca4ea0bb009d6e90587c4d7ac5be87", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.03}
+app-1  | {"request_id": "33f526003341", "trace_id": "13cc6b3a5b2e99235e4d8abe731a70e1", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.3}
+app-1  | {"request_id": "7ba73d517fd5", "trace_id": "d5c89a2d3f3b06a14ed5011953f9d754", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.09}
+app-1  | {"request_id": "ac86e4e73df4", "trace_id": "4e136c6765a40b1efc4d3d12a29f0fae", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.15}
+app-1  | {"request_id": "c12f92b75829", "trace_id": "381e8a47581abfbcfc9537c465976fcd", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.25}
+app-1  | {"request_id": "bb8b19cc9c93", "trace_id": "a362cca8f50d99c921aca84767323059", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.54}
+app-1  | {"request_id": "1147f6d4c40c", "trace_id": "0ebbf3a27ebf20235724836928e5549e", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.02}
+app-1  | {"request_id": "11772db16d5b", "trace_id": "a359f03c6195e48ff656020a0e0a5127", "method": "GET", "route": "/metrics", "status": 200, "duration_ms": 1.15}
+app-1  | {"request_id": "3158355a98f2", "trace_id": "b02223370900a29f5121dd6e34d7096a", "method": "GET", "route": "/healthz", "status": 200, "duration_ms": 0.27}
