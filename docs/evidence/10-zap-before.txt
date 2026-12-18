@@ -1,0 +1,8 @@
+ZAP API scan BEFORE the fix
+Source: GitHub Actions run 50268818606, job dast, branch ci/zap-dast (first commit, before the header fix)
+Scanned: http://app:8000/openapi.json, 34 URLs, API key injected
+
+Total of 34 URLs
+WARN-NEW: X-Content-Type-Options Header Missing [10021] x 4 
+WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 4 
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 118

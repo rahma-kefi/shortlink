@@ -1,0 +1,6 @@
+ZAP API scan AFTER the fix (nosniff and CORP headers added through uvicorn --header)
+Source: GitHub Actions run 50269555132, job dast, branch ci/zap-dast
+Rules 10021 and 90004 are set to FAIL in zap-rules.tsv, so they cannot come back silently
+
+Total of 141 URLs
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 0	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 120
