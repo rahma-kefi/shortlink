@@ -1,8 +1,11 @@
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from opentelemetry import trace
 from prometheus_client import REGISTRY
 
 from app import main
+from app.observability import setup_tracing
 
 KEY = {"X-API-Key": "test-key"}
 
@@ -134,3 +137,22 @@ def test_created_link_is_counted_once(client):
     before = count("links_created_total")
     create(client)
     assert count("links_created_total") - before == 1
+
+
+def test_log_line_has_trace_id_key(client, caplog):
+    with caplog.at_level("INFO", logger="shortlink"):
+        client.get("/healthz")
+    assert any('"trace_id"' in r.getMessage() for r in caplog.records)
+
+
+def test_tracing_is_enabled_by_endpoint(monkeypatch):
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SpanExportResult
+
+    monkeypatch.setattr(OTLPSpanExporter, "export", lambda self, spans: SpanExportResult.SUCCESS)
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318")
+    setup_tracing(FastAPI())
+    provider = trace.get_tracer_provider()
+    assert isinstance(provider, TracerProvider)
+    provider.shutdown()

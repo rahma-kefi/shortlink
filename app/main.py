@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 
-from app.observability import LINKS, setup
+from app.observability import LINKS, TRACER, setup
 
 MAX_LINKS = 10_000  # the store is a plain dict, so bound its memory
 STORE: dict[str, dict] = {}
@@ -36,9 +36,11 @@ def require_key(x_api_key: str = Header(default="")) -> None:
 
 
 def get_link(code: str) -> dict:
-    if code not in STORE:
+    with TRACER.start_as_current_span("store.lookup"):
+        link = STORE.get(code)
+    if link is None:
         raise HTTPException(status_code=404, detail="unknown code")
-    return STORE[code]
+    return link
 
 
 @app.get("/healthz")
@@ -59,8 +61,7 @@ async def create_link(body: LinkIn) -> dict:
     code = secrets.token_urlsafe(5)
     while code in STORE:
         code = secrets.token_urlsafe(5)
-    now = datetime.now(UTC).isoformat()
-    STORE[code] = {"url": body.url, "hits": 0, "created_at": now}
+    STORE[code] = {"url": body.url, "hits": 0, "created_at": datetime.now(UTC).isoformat()}
     LINKS.inc()
     return {"code": code, "url": body.url}
 

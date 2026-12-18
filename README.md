@@ -51,6 +51,7 @@ docker compose ps
 | Metrics | http://localhost:8000/metrics |
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 |
+| Jaeger (traces) | http://localhost:16686 |
 
 The default API key is `dev-secret` (development only). Override it with `API_KEY=... docker compose up`.
 
@@ -143,7 +144,8 @@ Application-level choices: the API refuses writes when no key is configured ("fa
 ## Observability
 
 - **Metrics** (`/metrics`): `http_requests_total{method,route,status}`, `http_request_duration_seconds{route}`, `links_created_total`. The `route` label holds the route template (`/{code}`), not the raw path, to keep Prometheus cardinality bounded.
-- **Logs**: one JSON line per request with `request_id`, `method`, `route`, `status`, `duration_ms`; 5xx responses are logged at `ERROR`.
+- **Traces**: OpenTelemetry spans (one per request plus a `store.lookup` span) are sent to Jaeger when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; without it tracing does nothing. Each log line carries the `trace_id`, so a log can be matched to its trace.
+- **Logs**: one JSON line per request with `request_id`, `trace_id`, `method`, `route`, `status`, `duration_ms`; 5xx responses are logged at `ERROR`.
 - **Dashboards**: Prometheus scrapes the API every 5 seconds; Grafana is provisioned with the Prometheus data source and shows requests per second by route.
 
 ```json
@@ -196,7 +198,7 @@ Workflow: one task = one issue = one PR, with conventional commit titles (`feat:
 | Metrics and JSON logs | Done |
 | Image published on Docker Hub | Done |
 | Prometheus and Grafana in Compose | In progress |
-| Distributed tracing (OpenTelemetry, Jaeger) | Planned |
+| Distributed tracing (OpenTelemetry, Jaeger) | In progress |
 | DAST (OWASP ZAP) | Planned |
 
 ## Known limitations
