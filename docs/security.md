@@ -11,7 +11,7 @@ reports go in `docs/evidence/`.
 | Static analysis (rules) | Semgrep, `p/python` | `security` job on every PR | 0 findings (151 rules, 3 files) |
 | Secret detection | gitleaks | `security` job on every PR | See "gitleaks and the dev key" |
 | Image vulnerabilities | Trivy | `publish` job, before the push | See "Trivy and the base image" |
-| Running application (DAST) | OWASP ZAP `zap-api-scan` | Planned, issue #10 | Not done yet |
+| Running application (DAST) | OWASP ZAP `zap-api-scan` | `dast` job on every PR and on `main` | 118 passed and 2 warnings, fixed: now 120 passed and 0 warnings |
 
 ## Trivy and the base image
 The first scan blocked publication with 9 HIGH findings. All were Debian
@@ -46,9 +46,24 @@ detected.
   line; `k8s/secret.yaml` is git-ignored.
 - Files are added to commits by name, never with `git add .`.
 
+## ZAP and the security headers
+The `dast` job builds the image, starts it on a Docker network and runs
+`zap-api-scan.py` against `/openapi.json`, with a throwaway test key sent in
+`X-API-Key` so protected routes are tested too.
+
+- First scan (`docs/evidence/10-zap-before.txt`): 34 URLs, 0 failures,
+  2 warnings (rule 10021, `X-Content-Type-Options` missing; rule 90004,
+  `Cross-Origin-Resource-Policy` missing), 118 checks passed.
+- Fix: two `--header` options in the Dockerfile `CMD`, so no Python lines were
+  added and the backend stays under 150 lines.
+- Second scan (`docs/evidence/10-zap-after.txt`): 141 URLs, 0 failures,
+  0 warnings, 120 checks passed.
+- `zap-rules.tsv` turns both rules into failures, so removing the headers
+  turns the pipeline red.
+
 ## Known weaknesses
 - Grafana runs with anonymous admin access in Compose (local demo only).
 - A Kubernetes Secret is only base64-encoded.
 - One shared API key: no per-user identity or revocation.
 - Trivy runs from an unpinned image.
-- No dynamic scan yet (ZAP, issue #10).
+- The ZAP job is not a required check: a slow or flaky scan must not block `main`. The scan is a fast one, not an exhaustive test.
