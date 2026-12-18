@@ -36,7 +36,7 @@ flowchart LR
 
 ## Quick start
 
-### With Docker Compose (API, Prometheus and Grafana)
+### With Docker Compose (API, Prometheus, Grafana and Jaeger)
 
 ```bash
 git clone https://github.com/rahma-kefi/shortlink.git
@@ -197,9 +197,9 @@ Workflow: one task = one issue = one PR, with conventional commit titles (`feat:
 | Kubernetes on kind | Done |
 | Metrics and JSON logs | Done |
 | Image published on Docker Hub | Done |
-| Prometheus and Grafana in Compose | In progress |
-| Distributed tracing (OpenTelemetry, Jaeger) | In progress |
-| DAST (OWASP ZAP) | Planned |
+| Prometheus and Grafana in Compose | Done |
+| Distributed tracing (OpenTelemetry, Jaeger) | Done |
+| DAST (OWASP ZAP) | Done |
 
 ## Known limitations
 

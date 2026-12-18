@@ -1,6 +1,6 @@
 # Shortlink: plan v0
 Project: a URL shortener (FastAPI, backend under 150 lines) taken through a 
-production-style DevOps platform. Deadline: presentation on Dec 15, 2026. 
+production-style DevOps platform. Deadlines (revised Dec 19): upload on Classroom Dec 31, 2026, defense Jan 9, 2027 (first plan: Dec 15). 
 Budget: about 40 hours from Nov 21.
 ## Assumptions
 | Item | Assumption |
@@ -38,6 +38,19 @@ freeze Dec 10. If behind, stretch dies first, never a core rubric item.
 Stretch order: Dependabot + branch protection, Prometheus alerts + 
 Alertmanager, k6 load test, Helm chart, SBOM + cosign, Argo CD. HPA, Loki, 
 Kyverno, Terraform and cloud come after that.
+## Revised calendar (Dec 19)
+Phases 0 to 3 are done. Dates below replace the Dec 10-15 plan above.
+| Dates | Goal |
+| --- | --- |
+| Dec 19-21 | Docs refresh, choose a classmate for the peer review |
+| Dec 22-25 | Peer review given and received, first draft of report and slides, at most one bonus (Dependabot) |
+| Dec 26 | Feature freeze: no new features until the defense |
+| Dec 27-29 | Final report, README and evidence check, upload on Classroom by Dec 29 |
+| Dec 31 | Classroom deadline (safety margin only) |
+| Jan 1-7 | Demo script, fallback video, two timed rehearsals |
+| Jan 8 | Full dry run on the demo machine |
+| Jan 9 | Defense |
+
 ## First 10 issues
 | # | Title | Est. |
 | --- | --- | --- |
