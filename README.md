@@ -125,6 +125,8 @@ Defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 | --- | --- | --- | --- |
 | `test` | every push and PR | ruff check, ruff format check, pytest | Yes |
 | `security` | every push and PR | Bandit, Semgrep, gitleaks; reports uploaded as artifacts | Yes |
+| `dast` | every push and PR | Builds the image, starts it and runs the OWASP ZAP API scan from `/openapi.json`; reports uploaded as artifacts | No |
+| `deploy` | every push and PR | Creates a temporary kind cluster, applies `k8s/`, waits for the rollout, then checks `/healthz`, `/readyz` and an authenticated `POST /links` through the Service | No |
 | `publish` | push to `main` only | Build image, Trivy scan, push `latest` and `sha-<commit>` to Docker Hub | No (runs after the merge) |
 
 `main` is protected by a ruleset: pull request required, `test` and `security` must pass, linear history, no force push, no bypass. A direct push to `main` is refused.
@@ -134,7 +136,7 @@ Defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 | Layer | Tool | Where |
 | --- | --- | --- |
 | Static analysis | Bandit, Semgrep | `security` job |
-| Secret detection | gitleaks (full history) | `security` job |
+| Secret detection | gitleaks (commits of each PR) | `security` job |
 | Image vulnerabilities | Trivy (fails on fixable HIGH/CRITICAL) | `publish` job, before pushing |
 | Runtime hardening | Non-root user (uid 10001), `runAsNonRoot`, resource limits | Dockerfile, Kubernetes |
 | Secrets handling | Docker Hub token in GitHub Secrets, API key in a Kubernetes Secret | CI, cluster |
