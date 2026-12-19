@@ -81,7 +81,9 @@ jobs:
           kind load docker-image shortlink:dev --name ci
       - name: Deploy the Kubernetes manifests
         run: |
-          kubectl create secret generic shortlink-secret --from-literal=API_KEY=ci-key
+          KEY=$(openssl rand -hex 16)
+          echo "API_KEY=$KEY" >> "$GITHUB_ENV"
+          kubectl create secret generic shortlink-secret --from-literal=API_KEY="$KEY"
           kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml
           kubectl rollout status deployment/shortlink --timeout=120s
       - name: Check the deployed service
@@ -90,7 +92,7 @@ jobs:
           for i in $(seq 1 15); do curl -sf localhost:18000/healthz && break; sleep 2; done
           curl -sf localhost:18000/healthz
           curl -sf localhost:18000/readyz
-          curl -sf -X POST localhost:18000/links -H "X-API-Key: ci-key" -H "Content-Type: application/json" -d '{"url":"https://example.com"}'
+          curl -sf -X POST localhost:18000/links -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" -d '{"url":"https://example.com"}'
       - name: Show the cluster state on failure
         if: failure()
         run: |
