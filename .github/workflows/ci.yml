@@ -68,6 +68,35 @@ jobs:
         with:
           name: zap-reports
           path: zap
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t shortlink:dev .
+      - name: Create a temporary kind cluster
+        run: |
+          curl -sSLo kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          kind create cluster --name ci --wait 120s
+          kind load docker-image shortlink:dev --name ci
+      - name: Deploy the Kubernetes manifests
+        run: |
+          kubectl create secret generic shortlink-secret --from-literal=API_KEY=ci-key
+          kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl rollout status deployment/shortlink --timeout=120s
+      - name: Check the deployed service
+        run: |
+          kubectl port-forward service/shortlink 18000:8000 &
+          for i in $(seq 1 15); do curl -sf localhost:18000/healthz && break; sleep 2; done
+          curl -sf localhost:18000/healthz
+          curl -sf localhost:18000/readyz
+          curl -sf -X POST localhost:18000/links -H "X-API-Key: ci-key" -H "Content-Type: application/json" -d '{"url":"https://example.com"}'
+      - name: Show the cluster state on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs -l app=shortlink --tail=50
   publish:
     needs: [test, security]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
