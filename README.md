@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/rahma-kefi/shortlink/actions/workflows/ci.yml/badge.svg)
 
-A small URL-shortener REST API (FastAPI, about 130 lines of Python) used as the vehicle for a complete DevOps platform: automated tests, security scanning, container publishing, Kubernetes, and observability.
+A small URL-shortener REST API (FastAPI, 149 lines of Python) used as the vehicle for a complete DevOps platform: automated tests, security scanning, container publishing, Kubernetes, and observability.
 
 **The point of this repository is not the API. It is everything around it**: how a change travels from a pull request to a scanned, published, monitored container, with every step automated and every decision documented.
 
@@ -11,20 +11,21 @@ A small URL-shortener REST API (FastAPI, about 130 lines of Python) used as the 
 | Area | What is implemented |
 | --- | --- |
 | Workflow | One task = one issue = one PR, conventional commits, squash merges, `main` protected by a GitHub ruleset |
-| CI | GitHub Actions: lint (ruff), 19 tests (pytest), on every push and PR |
+| CI | GitHub Actions: lint (ruff), 23 tests (pytest), on every push and PR |
 | Security (SAST) | Bandit, Semgrep, gitleaks (secret scan) on every PR |
+| Security (DAST) | OWASP ZAP API scan of the running container on every PR; two header rules fail the scan if they come back |
 | Security (image) | Trivy scan that blocks publishing on fixable HIGH/CRITICAL findings |
-| CD | Image built, scanned, then pushed to Docker Hub only from `main` |
+| CD | Image built, scanned, then pushed to Docker Hub only from `main`; a `deploy` job also applies the manifests to a temporary kind cluster on every PR |
 | Containers | Multi-stage Dockerfile, non-root user, healthcheck, Docker Compose |
 | Kubernetes | kind cluster, Deployment with probes and resource limits, ConfigMap, Secret, Service |
-| Observability | Prometheus metrics, structured JSON logs, Grafana dashboard |
+| Observability | Prometheus metrics, structured JSON logs, Grafana dashboard, OpenTelemetry traces in Jaeger |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     dev["Developer"] -->|"pull request"| gh["GitHub"]
-    gh --> ci["CI: test + security"]
+    gh --> ci["CI: test, security, dast, deploy to kind"]
     ci -->|"merge to main"| pub["publish: build, Trivy scan, push"]
     pub --> hub[("Docker Hub")]
     hub --> k8s["Kubernetes (kind)"]
@@ -32,6 +33,7 @@ flowchart LR
     compose --> app["Shortlink API"]
     app -->|"/metrics"| prom["Prometheus"]
     prom --> graf["Grafana"]
+    app -->|"OTLP traces"| jaeger["Jaeger"]
 ```
 
 ## Quick start
@@ -136,9 +138,10 @@ Defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 | Layer | Tool | Where |
 | --- | --- | --- |
 | Static analysis | Bandit, Semgrep | `security` job |
+| Dynamic analysis | OWASP ZAP API scan, rule levels in `zap-rules.tsv` | `dast` job |
 | Secret detection | gitleaks (commits of each PR) | `security` job |
 | Image vulnerabilities | Trivy (fails on fixable HIGH/CRITICAL) | `publish` job, before pushing |
-| Runtime hardening | Non-root user (uid 10001), `runAsNonRoot`, resource limits | Dockerfile, Kubernetes |
+| Runtime hardening | Non-root user (uid 10001), `runAsNonRoot`, resource limits, `X-Content-Type-Options` and `Cross-Origin-Resource-Policy` headers | Dockerfile, Kubernetes |
 | Secrets handling | Docker Hub token in GitHub Secrets, API key in a Kubernetes Secret | CI, cluster |
 
 Application-level choices: the API refuses writes when no key is configured ("fail closed"), compares keys in constant time, accepts only `http`/`https` URLs, and caps the store at 10,000 links.
@@ -148,7 +151,7 @@ Application-level choices: the API refuses writes when no key is configured ("fa
 - **Metrics** (`/metrics`): `http_requests_total{method,route,status}`, `http_request_duration_seconds{route}`, `links_created_total`. The `route` label holds the route template (`/{code}`), not the raw path, to keep Prometheus cardinality bounded.
 - **Traces**: OpenTelemetry spans (one per request plus a `store.lookup` span) are sent to Jaeger when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; without it tracing does nothing. Each log line carries the `trace_id`, so a log can be matched to its trace.
 - **Logs**: one JSON line per request with `request_id`, `trace_id`, `method`, `route`, `status`, `duration_ms`; 5xx responses are logged at `ERROR`.
-- **Dashboards**: Prometheus scrapes the API every 5 seconds; Grafana is provisioned with the Prometheus data source and shows requests per second by route.
+- **Dashboards**: Prometheus scrapes the API every 5 seconds; Grafana is provisioned with the Prometheus data source; the requests-per-second-by-route panel was built in the UI (see Known limitations).
 
 ```json
 {"request_id": "a1b2c3d4e5f6", "method": "POST", "route": "/links", "status": 201, "duration_ms": 1.42}
@@ -168,14 +171,15 @@ Application-level choices: the API refuses writes when no key is configured ("fa
 
 ```text
 app/                 FastAPI application and observability module
-tests/               pytest suite (19 tests)
+tests/               pytest suite (23 tests)
 k8s/                 Kubernetes manifests (kind config, ConfigMap, Deployment, Service)
 observability/       Prometheus and Grafana configuration
 .github/workflows/   CI/CD pipeline
-docs/                Plan, architecture decision records, evidence screenshots
+docs/                Plan, architecture decision records, security notes, evidence
 scripts/             Helper scripts (issue creation)
 Dockerfile           Multi-stage, non-root image
-compose.yaml         API + Prometheus + Grafana
+compose.yaml         API + Prometheus + Grafana + Jaeger
+zap-rules.tsv        OWASP ZAP rule levels (two header rules fail the scan)
 Makefile             make test, make lint
 ```
 
@@ -202,6 +206,7 @@ Workflow: one task = one issue = one PR, with conventional commit titles (`feat:
 | Prometheus and Grafana in Compose | Done |
 | Distributed tracing (OpenTelemetry, Jaeger) | Done |
 | DAST (OWASP ZAP) | Done |
+| CI deploys to a temporary kind cluster | Done |
 
 ## Known limitations
 
@@ -209,6 +214,9 @@ Workflow: one task = one issue = one PR, with conventional commit titles (`feat:
 - Grafana runs with anonymous admin access: acceptable for a local demo, not for production.
 - Kubernetes exposure uses a NodePort, which suits a local cluster; production would use an Ingress or a load balancer.
 - Trivy runs from the `latest` scanner image, so results can change over time.
+- The Grafana panel was built in the UI and is not stored in the repository; only the data source is provisioned as code.
+- Tracing covers this single service. Propagating a trace across several services was not exercised.
+- The `deploy` job proves the manifests work on a throwaway cluster. The demo cluster runs an image built locally (`shortlink:dev`), not the one published on Docker Hub.
 
 ## Author
 
