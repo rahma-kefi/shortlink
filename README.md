@@ -190,7 +190,7 @@ make test    # pytest
 make lint    # ruff check + format check
 ```
 
-Workflow: one task = one issue = one PR, with conventional commit titles (`feat:`, `fix:`, `ci:`, `docs:`...). The plan and roadmap are in [docs/plan.md](docs/plan.md); screenshots and logs proving each stage are in [docs/evidence/](docs/evidence/).
+Workflow: one task = one issue = one PR, with conventional commit titles (`feat:`, `fix:`, `ci:`, `docs:`...). The plan and roadmap are in [docs/plan.md](docs/plan.md), the 10-minute demo script with its fallback plan in [docs/demo.md](docs/demo.md); screenshots and logs proving each stage are in [docs/evidence/](docs/evidence/).
 
 ## Status and roadmap
 
