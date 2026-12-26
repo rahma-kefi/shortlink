@@ -1,6 +1,6 @@
 # Live demo script (10 minutes)
 
-One flow, six parts, one fallback for each. The commands come from the README and the manifests in this repository; run the pre-flight checklist before the audience arrives.
+One flow, seven parts, one fallback for each. The commands come from the README and the manifests in this repository; run the pre-flight checklist before the audience arrives.
 
 ## Pre-flight checklist (5 minutes before)
 
